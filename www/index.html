@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บันทึกรายรับ-รายจ่าย</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; padding: 20px; background: #f4f7f6; }
+        .card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        .summary { display: flex; justify-content: space-between; text-align: center; }
+        .inc { color: #2ecc71; font-weight: bold; }
+        .exp { color: #e74c3c; font-weight: bold; }
+        input, select, button { width: 100%; padding: 10px; margin: 5px 0; border-radius: 5px; border: 1px solid #ddd; box-sizing: border-box; font-size: 16px; }
+        button { background: #3498db; color: white; border: none; font-weight: bold; cursor: pointer; }
+        ul { list-style: none; padding: 0; }
+        li { background: white; padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .del-btn { background: #e74c3c; width: auto; padding: 5px 10px; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <div class="card summary">
+        <div>รายรับ<br><span id="total-inc" class="inc">0</span> ฿</div>
+        <div>รายจ่าย<br><span id="total-exp" class="exp">0</span> ฿</div>
+        <div>คงเหลือ<br><span id="balance">0</span> ฿</div>
+    </div>
+
+    <div class="card">
+        <select id="type">
+            <option value="expense">รายจ่าย (-)</option>
+            <option value="income">รายรับ (+)</option>
+        </select>
+        <input type="text" id="title" placeholder="รายการ (เช่น ค่าข้าว, เงินเดือน)">
+        <input type="number" id="amount" placeholder="จำนวนเงิน (บาท)">
+        <button onclick="addTransaction()">บันทึกรายการ</button>
+    </div>
+
+    <ul id="list"></ul>
+
+    <script>
+        let transactions = JSON.parse(localStorage.getItem('txs')) || [];
+
+        function updateUI() {
+            const list = document.getElementById('list');
+            list.innerHTML = '';
+            let inc = 0, exp = 0;
+
+            transactions.forEach((tx, index) => {
+                if (tx.type === 'income') inc += tx.amount;
+                else exp += tx.amount;
+
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <div>
+                        <strong>${tx.title}</strong><br>
+                        <small style="color:#888">${tx.date}</small>
+                    </div>
+                    <div>
+                        <span class="${tx.type === 'income' ? 'inc' : 'exp'}">
+                            ${tx.type === 'income' ? '+' : '-'}${tx.amount.toLocaleString()} ฿
+                        </span>
+                        <button class="del-btn" onclick="deleteTx(${index})">ลบ</button>
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+
+            document.getElementById('total-inc').innerText = inc.toLocaleString();
+            document.getElementById('total-exp').innerText = exp.toLocaleString();
+            document.getElementById('balance').innerText = (inc - exp).toLocaleString();
+            localStorage.setItem('txs', JSON.stringify(transactions));
+        }
+
+        function addTransaction() {
+            const type = document.getElementById('type').value;
+            const title = document.getElementById('title').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+
+            if (!title || isNaN(amount) || amount <= 0) {
+                alert('กรุณากรอกข้อมูลให้ครบถ้วน');
+                return;
+            }
+
+            const date = new Date().toLocaleDateString('th-TH');
+            transactions.unshift({ type, title, amount, date });
+            
+            document.getElementById('title').value = '';
+            document.getElementById('amount').value = '';
+            updateUI();
+        }
+
+        function deleteTx(index) {
+            transactions.splice(index, 1);
+            updateUI();
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>

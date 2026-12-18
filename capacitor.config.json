@@ -1,0 +1,6 @@
+{
+  "appId": "com.myname.expensetracker",
+  "appName": "บันทึกรายรับรายจ่าย",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
